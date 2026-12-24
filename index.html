@@ -24,6 +24,7 @@ main{max-width:480px;margin:0 auto;padding:16px}
 .lvl b{font-size:28px}
 .xp{margin-top:12px;font-size:12px;color:var(--muted)}
 .sec{margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.rep{margin:28px 0 14px;padding-top:18px;border-top:1px solid var(--line);font-size:21px;font-weight:700;color:var(--text)}
 .row{margin-bottom:16px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;gap:8px}
 .val{color:var(--muted);font-size:14px;white-space:nowrap}
@@ -101,7 +102,7 @@ function fmt(n){return Math.round(n).toLocaleString("it-IT")}
 function render(){
  const box=document.getElementById("stats");box.innerHTML="";
  STATS.forEach(st=>{
-  if(st.sec){const d=document.createElement("div");d.className="sec";d.textContent=st.sec;box.appendChild(d);return}
+  if(st.sec){const d=document.createElement("div");d.className="rep";d.textContent=st.sec;box.appendChild(d);return}
   const v=s.v[st.id]||0,pct=Math.min(100,v/st.max*100),u=st.unit||"";
   const r=document.createElement("div");r.className="row";
   r.innerHTML='<div class="lbl"><span></span><button class="val" style="border:none;padding:0;min-height:0"></button></div><div class="bar"><div class="fill"></div></div><div class="ctr"><button class="minus" aria-label="Togli">−</button><button class="plus">+'+fmt(st.step)+u+'</button>'+(st.reset?'<button class="rst">Azzera</button>':'')+'</div>';
