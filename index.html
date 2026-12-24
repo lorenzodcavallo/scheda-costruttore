@@ -38,11 +38,15 @@ button:active{transform:scale(.97)}
 .pav{font-size:14px;margin-bottom:6px}
 .vals ol{margin:0;padding-left:22px;font-size:15px;line-height:1.7}
 .vals span{color:var(--muted);font-size:13px}
+.tools{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:8px 0 10px;background:var(--bg)}
+.tools button{flex:1;font-size:15px}
+.tools button.off{opacity:.4}
 .reset{display:block;width:100%;margin-top:16px;color:#c0392b;border-color:rgba(192,57,43,.4)}
 </style>
 </head>
 <body>
 <main>
+<div class="tools"><button id="undo" aria-label="Annulla">&#8630; Annulla</button><button id="redo" aria-label="Ripeti">Ripeti &#8631;</button></div>
 <div class="card">
   <div class="head">
     <div class="avatar" aria-hidden="true">&#9874;</div>
@@ -89,7 +93,10 @@ let s;
 try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){s={}}
 s.v=s.v||{fatt:0,merc:0,tester:0,beta:0,casa:0,mattine:0};
 s.xp=s.xp||0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+let undo=[],redo=[];
+try{const h=JSON.parse(localStorage.getItem(KEY+"-h"))||{};undo=h.u||[];redo=h.r||[]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem(KEY+"-h",JSON.stringify({u:undo,r:redo}))}catch(e){}}
+function change(fn){undo.push(JSON.stringify(s));if(undo.length>100)undo.shift();redo=[];fn();save();render()}
 function fmt(n){return Math.round(n).toLocaleString("it-IT")}
 function render(){
  const box=document.getElementById("stats");box.innerHTML="";
@@ -100,20 +107,24 @@ function render(){
   r.innerHTML='<div class="lbl"><span></span><button class="val" style="border:none;padding:0;min-height:0"></button></div><div class="bar"><div class="fill"></div></div><div class="ctr"><button class="minus" aria-label="Togli">−</button><button class="plus">+'+fmt(st.step)+u+'</button>'+(st.reset?'<button class="rst">Azzera</button>':'')+'</div>';
   r.querySelector(".lbl span").textContent=st.name;
   const val=r.querySelector(".val");val.textContent=fmt(v)+u+" / "+fmt(st.max)+u;
-  val.onclick=()=>{const n=prompt(st.name,v);if(n!==null&&!isNaN(parseFloat(n))){s.v[st.id]=Math.max(0,parseFloat(n));save();render()}};
+  val.onclick=()=>{const n=prompt(st.name,v);if(n!==null&&!isNaN(parseFloat(n))){change(()=>{s.v[st.id]=Math.max(0,parseFloat(n))})}};
   const f=r.querySelector(".fill");f.style.width=pct+"%";f.style.background=st.color;
-  r.querySelector(".plus").onclick=()=>{s.v[st.id]=v+st.step;s.xp++;save();render()};
-  r.querySelector(".minus").onclick=()=>{s.v[st.id]=Math.max(0,v-st.step);save();render()};
-  if(st.reset)r.querySelector(".rst").onclick=()=>{s.v[st.id]=0;save();render()};
+  r.querySelector(".plus").onclick=()=>change(()=>{s.v[st.id]=v+st.step;s.xp++});
+  r.querySelector(".minus").onclick=()=>change(()=>{s.v[st.id]=Math.max(0,v-st.step)});
+  if(st.reset)r.querySelector(".rst").onclick=()=>change(()=>{s.v[st.id]=0});
   box.appendChild(r);
  });
  const lvl=Math.floor(s.xp/10)+1,rest=s.xp%10;
  document.getElementById("lvl").textContent=lvl;
  document.getElementById("xp").textContent="Mattoni messi: "+s.xp+" · "+(10-rest)+" al prossimo livello";
  document.getElementById("xpbar").style.width=(rest*10)+"%";
+ document.getElementById("undo").classList.toggle("off",!undo.length);
+ document.getElementById("redo").classList.toggle("off",!redo.length);
 }
 render();
-document.getElementById("resetall").onclick=()=>{if(confirm("Vuoi veramente azzerare tutto quanto?")){s={v:{fatt:0,merc:0,tester:0,beta:0,casa:0,mattine:0},xp:0};save();render()}};
+document.getElementById("resetall").onclick=()=>{if(confirm("Vuoi veramente azzerare tutto quanto?")){change(()=>{s={v:{fatt:0,merc:0,tester:0,beta:0,casa:0,mattine:0},xp:0}})}};
+document.getElementById("undo").onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(s));s=JSON.parse(undo.pop());save();render()};
+document.getElementById("redo").onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(s));s=JSON.parse(redo.pop());save();render()};
 const icon="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#534AB7"/><g fill="#EEEDFE"><rect x="96" y="300" width="150" height="70" rx="10"/><rect x="266" y="300" width="150" height="70" rx="10"/><rect x="181" y="215" width="150" height="70" rx="10"/><rect x="96" y="385" width="320" height="40" rx="10"/></g></svg>');
 const man={name:"Scheda del costruttore",short_name:"Scheda",start_url:location.href,display:"standalone",background_color:"#141414",theme_color:"#1d1b2e",icons:[{src:icon,sizes:"512x512",type:"image/svg+xml"}]};
 document.getElementById("mf").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(man));
