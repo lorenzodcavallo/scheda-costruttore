@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Scheda del costruttore</title>
+<link rel="manifest" id="mf">
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--text:#1f1f1f;--muted:#6b6b6b;--line:rgba(0,0,0,.08);--track:rgba(0,0,0,.07);--violet:#534AB7;--violetbg:#EEEDFE;--green:#3B8C2A;--blue:#2F7BD6;--amber:#C98A12}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1f1f1f;--text:#eee;--muted:#9a9a9a;--line:rgba(255,255,255,.08);--track:rgba(255,255,255,.08);--violet:#AFA9EC;--violetbg:#2a2650;--green:#7cc35a;--blue:#6aa8f0;--amber:#e9b04a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.head{display:flex;align-items:center;gap:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--violetbg);color:var(--violet);display:flex;align-items:center;justify-content:center;font-size:26px}
+.name{margin:0;font-size:18px;font-weight:600}
+.cls{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.lvl{margin-left:auto;text-align:right}
+.lvl small{display:block;font-size:12px;color:var(--muted)}
+.lvl b{font-size:28px}
+.xp{margin-top:12px;font-size:12px;color:var(--muted)}
+.sec{margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.row{margin-bottom:16px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;gap:8px}
+.val{color:var(--muted);font-size:14px;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:7px}
+.fill{height:100%;border-radius:5px;transition:width .3s}
+.ctr{display:flex;gap:8px;margin-top:8px}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px 12px;min-height:40px}
+button:active{transform:scale(.97)}
+.plus{flex:1}
+.mantra{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-family:Georgia,serif;font-size:16px;line-height:1.6;color:var(--muted)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <div class="head">
+    <div class="avatar" aria-hidden="true">&#9874;</div>
+    <div>
+      <p class="name">Il costruttore</p>
+      <p class="cls">Classe: costruttore di sistemi</p>
+    </div>
+    <div class="lvl"><small>Livello</small><b id="lvl">1</b></div>
+  </div>
+  <div class="xp" id="xp"></div>
+  <div class="bar"><div class="fill" id="xpbar" style="background:var(--violet)"></div></div>
+  <div id="stats"></div>
+  <div class="mantra">Sono uno che costruisce mattone dopo mattone. Il mio orgoglio &egrave; dall'altra parte di questa azione.</div>
+</div>
+<div class="foot">Tocca un numero per scriverlo a mano. Ogni +1 &egrave; un mattone: 10 mattoni = 1 livello.</div>
+</main>
+<script>
+const STATS=[
+ {sec:"Reparto vendite"},
+ {id:"fatt",name:"Fatturato del mese",max:5000,step:100,unit:" €",color:"var(--green)"},
+ {id:"merc",name:"Mercoledì di chiamate riguardate",max:4,step:1,color:"var(--green)"},
+ {sec:"Reparto app"},
+ {id:"tester",name:"Tester trovati",max:12,step:1,color:"var(--blue)"},
+ {id:"beta",name:"Beta chiusa (entro il 10 gennaio)",max:100,step:10,unit:"%",color:"var(--blue)"},
+ {sec:"Reparto me stesso"},
+ {id:"casa",name:"Risparmi per la casa",max:7500,step:100,unit:" €",color:"var(--amber)"},
+ {id:"mattine",name:"Mattine di fila (sveglia e ripasso)",max:30,step:1,color:"var(--amber)",reset:true}
+];
+const KEY="scheda-costruttore-v1";
+let s;
+try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){s={}}
+s.v=s.v||{fatt:0,merc:0,tester:0,beta:0,casa:0,mattine:0};
+s.xp=s.xp||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function fmt(n){return Math.round(n).toLocaleString("it-IT")}
+function render(){
+ const box=document.getElementById("stats");box.innerHTML="";
+ STATS.forEach(st=>{
+  if(st.sec){const d=document.createElement("div");d.className="sec";d.textContent=st.sec;box.appendChild(d);return}
+  const v=s.v[st.id]||0,pct=Math.min(100,v/st.max*100),u=st.unit||"";
+  const r=document.createElement("div");r.className="row";
+  r.innerHTML='<div class="lbl"><span></span><button class="val" style="border:none;padding:0;min-height:0"></button></div><div class="bar"><div class="fill"></div></div><div class="ctr"><button class="minus" aria-label="Togli">−</button><button class="plus">+'+fmt(st.step)+u+'</button>'+(st.reset?'<button class="rst">Azzera</button>':'')+'</div>';
+  r.querySelector(".lbl span").textContent=st.name;
+  const val=r.querySelector(".val");val.textContent=fmt(v)+u+" / "+fmt(st.max)+u;
+  val.onclick=()=>{const n=prompt(st.name,v);if(n!==null&&!isNaN(parseFloat(n))){s.v[st.id]=Math.max(0,parseFloat(n));save();render()}};
+  const f=r.querySelector(".fill");f.style.width=pct+"%";f.style.background=st.color;
+  r.querySelector(".plus").onclick=()=>{s.v[st.id]=v+st.step;s.xp++;save();render()};
+  r.querySelector(".minus").onclick=()=>{s.v[st.id]=Math.max(0,v-st.step);save();render()};
+  if(st.reset)r.querySelector(".rst").onclick=()=>{s.v[st.id]=0;save();render()};
+  box.appendChild(r);
+ });
+ const lvl=Math.floor(s.xp/10)+1,rest=s.xp%10;
+ document.getElementById("lvl").textContent=lvl;
+ document.getElementById("xp").textContent="Mattoni messi: "+s.xp+" · "+(10-rest)+" al prossimo livello";
+ document.getElementById("xpbar").style.width=(rest*10)+"%";
+}
+render();
+const icon="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#534AB7"/><g fill="#EEEDFE"><rect x="96" y="300" width="150" height="70" rx="10"/><rect x="266" y="300" width="150" height="70" rx="10"/><rect x="181" y="215" width="150" height="70" rx="10"/><rect x="96" y="385" width="320" height="40" rx="10"/></g></svg>');
+const man={name:"Scheda del costruttore",short_name:"Scheda",start_url:location.href,display:"standalone",background_color:"#141414",theme_color:"#1d1b2e",icons:[{src:icon,sizes:"512x512",type:"image/svg+xml"}]};
+document.getElementById("mf").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(man));
+const l=document.createElement("link");l.rel="icon";l.href=icon;document.head.appendChild(l);
+</script>
+</body>
+</html>
