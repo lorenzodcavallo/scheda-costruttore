@@ -35,6 +35,10 @@ button:active{transform:scale(.97)}
 .plus{flex:1}
 .mantra{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-family:Georgia,serif;font-size:16px;line-height:1.6;color:var(--muted)}
 .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
+.pav{font-size:14px;margin-bottom:6px}
+.vals ol{margin:0;padding-left:22px;font-size:15px;line-height:1.7}
+.vals span{color:var(--muted);font-size:13px}
+.reset{display:block;width:100%;margin-top:16px;color:#c0392b;border-color:rgba(192,57,43,.4)}
 </style>
 </head>
 <body>
@@ -48,11 +52,24 @@ button:active{transform:scale(.97)}
     </div>
     <div class="lvl"><small>Livello</small><b id="lvl">1</b></div>
   </div>
+  <div class="vals">
+    <div class="sec" style="margin-top:16px">I miei valori</div>
+    <div class="pav"><b>Pavimento:</b> solidità e stabilità · la prova che funziona</div>
+    <ol>
+      <li>Libertà <span>(con la spiritualità)</span></li>
+      <li>Ambiente</li>
+      <li>Crescita</li>
+      <li>Soldi</li>
+      <li>Leadership <span>(con il contributo)</span></li>
+      <li>Responsabilità personale</li>
+    </ol>
+  </div>
   <div class="xp" id="xp"></div>
   <div class="bar"><div class="fill" id="xpbar" style="background:var(--violet)"></div></div>
   <div id="stats"></div>
   <div class="mantra">Sono uno che costruisce mattone dopo mattone. Il mio orgoglio &egrave; dall'altra parte di questa azione.</div>
 </div>
+<button class="reset" id="resetall">Azzera tutto</button>
 <div class="foot">Tocca un numero per scriverlo a mano. Ogni +1 &egrave; un mattone: 10 mattoni = 1 livello.</div>
 </main>
 <script>
@@ -96,6 +113,7 @@ function render(){
  document.getElementById("xpbar").style.width=(rest*10)+"%";
 }
 render();
+document.getElementById("resetall").onclick=()=>{if(confirm("Vuoi veramente azzerare tutto quanto?")){s={v:{fatt:0,merc:0,tester:0,beta:0,casa:0,mattine:0},xp:0};save();render()}};
 const icon="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#534AB7"/><g fill="#EEEDFE"><rect x="96" y="300" width="150" height="70" rx="10"/><rect x="266" y="300" width="150" height="70" rx="10"/><rect x="181" y="215" width="150" height="70" rx="10"/><rect x="96" y="385" width="320" height="40" rx="10"/></g></svg>');
 const man={name:"Scheda del costruttore",short_name:"Scheda",start_url:location.href,display:"standalone",background_color:"#141414",theme_color:"#1d1b2e",icons:[{src:icon,sizes:"512x512",type:"image/svg+xml"}]};
 document.getElementById("mf").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(man));
